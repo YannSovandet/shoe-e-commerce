@@ -28,9 +28,10 @@ class _SignUpPageState extends State<SignUpPage> {
       }
 
       authController.register(
-        nameController.text.trim(),
-        emailController.text.trim(),
-        passwordController.text.trim(),
+      nameController.text.trim(),
+      emailController.text.trim(),
+      passwordController.text.trim(),
+      confirmPasswordController.text.trim()
       );
     }
   }

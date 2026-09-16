@@ -114,57 +114,77 @@ var accessToken = ''.obs;
       return null;
     }
   }
-  Future<void> login(String email, String password) async {
+ Future<void> login(String email, String password) async {
+  try {
+    isLoading.value = true;
+
+    final response = await http.post(
+      Uri.parse('${Helper.baseUrl}/api/login'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'email': email,
+        'password': password,
+      }),
+    );
+
+    Map<String, dynamic> data = {};
     try {
-      isLoading.value = true;
-
-      final response = await http.post(
-        Uri.parse('${Helper.baseUrl}/v1/api/auth/login'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password_hash': password,
-        }),
-      );
-
-      final data = jsonDecode(response.body);
-
-    if (response.statusCode == 200 && data['success'] == true) {
-  final prefs = await SharedPreferences.getInstance();
-
-  final user = UserModel.fromJson(data['data']);
-
-  // Save tokens
-  await prefs.setString(
-      'accessToken', data['data']['tokens']['accessToken']);
-  await prefs.setString(
-      'refreshToken', data['data']['tokens']['refreshToken']);
-
-  //  Save user info
-  await prefs.setInt('user_id', user.id);
-  await prefs.setString('user_email', user.email);
-  await prefs.setString('first_name', user.firstName);
-  await prefs.setString('last_name', user.lastName);
- if (Get.isRegistered<ProfileController>()) {
-    Get.find<ProfileController>().loadUserData();
-  }
-  // Trigger other fetches
-  await Get.find<ProductController>().fetchProducts();
- await Get.find<CartController>().loadCartItems();
- await Get.find<HistoryController>().fetchOrders();
- await Get.find<ProductController>().loadFavorite();
-  Get.offAll(() => HomePage());
-}
- else {
-        Get.snackbar('Error', data['message'] ?? 'Login failed');
+      if (response.body.isNotEmpty) {
+        data = jsonDecode(response.body);
       }
-    } catch (e) {
-      Get.snackbar('Error', 'Connection error');
-    } finally {
-      isLoading.value = false;
+    } catch (_) {
+      data = {};
     }
-  }
 
+    if (response.statusCode == 200 && data['token'] != null) {
+      final prefs = await SharedPreferences.getInstance();
+
+      final user = UserModel.fromJson(data['user']);
+      final token = data['token'].toString();
+
+      // Save token locally
+      await prefs.setString('token', token);
+
+      // Save user info
+      await prefs.setInt('user_id', user.id);
+      await prefs.setString('user_email', user.email);
+      await prefs.setString('user_name', user.name);
+      await prefs.setString('user_role', user.role);
+
+      // Push token into the reactive AuthController so ApiClient
+      // picks it up immediately for the next request.
+      accessToken.value = token; // adjust to however this class exposes its Rx token
+
+      if (Get.isRegistered<ProfileController>()) {
+        Get.find<ProfileController>().loadUserData();
+      }
+
+      // Navigate first so the user isn't blocked by secondary fetches
+      Get.offAll(() => HomePage());
+
+      // Fire non-critical fetches in parallel, don't block or crash login on failure
+      _loadPostLoginData();
+    } else {
+      Get.snackbar('Error', data['message']?.toString() ?? 'Login failed');
+    }
+  } catch (e) {
+    Get.snackbar('Error', 'Connection error');
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+Future<void> _loadPostLoginData() async {
+  final futures = [
+    Get.find<ProductController>().fetchProducts(),
+    Get.find<CartController>().loadCartItems(),
+    Get.find<HistoryController>().fetchOrders(),
+    Get.find<ProductController>().loadFavorite(),
+  ];
+  await Future.wait(futures.map((f) => f.catchError((e) {
+        print('Post-login fetch failed: $e');
+      })));
+}
 
 
    Future<void> logout() async {
@@ -175,45 +195,49 @@ var accessToken = ''.obs;
   }
 
 
-  Future<void> register(String fullName, String email, String password) async {
+ Future<void> register(
+  String fullName,
+  String email,
+  String password,
+  String passwordConfirmation,
+) async {
+  try {
+    isLoading.value = true;
+
+    final response = await http.post(
+      Uri.parse('${Helper.baseUrl}/api/register'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        "name": fullName.trim(),
+        "email": email,
+        "password": password,
+        "password_confirmation": passwordConfirmation,
+        "role": "user",
+        "admin_secret": "my-super-secret-key-2026",
+      }),
+    );
+
+    Map<String, dynamic> data = {};
     try {
-      isLoading.value = true;
-
-      List<String> nameParts = fullName.trim().split(' ');
-
-      String firstName = nameParts.isNotEmpty ? nameParts[0] : "User";
-
-      String lastName =
-          nameParts.length > 1 ? nameParts.sublist(1).join(' ') : ".";
-
-      final response = await http.post(
-        Uri.parse('${Helper.baseUrl}/v1/api/auth/register'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "first_name": firstName,
-          "last_name": lastName,
-          "email": email,
-          "password_hash": password,
-          "role": "USER"
-        }),
-      );
-
-      final data = jsonDecode(response.body);
-
-      if (response.statusCode == 201 || data['success'] == true) {
-        Get.snackbar('Success', 'Registration successful!');
-
-        Get.to(() => LoginPage());
-      } else {
-
-        String error = data['message']?.toString() ?? 'Registration failed';
-
-        Get.snackbar('Error', error);
+      if (response.body.isNotEmpty) {
+        data = jsonDecode(response.body);
       }
-    } catch (e) {
-      Get.snackbar('Error', 'Connection error: $e');
-    } finally {
-      isLoading.value = false;
+    } catch (_) {
+      data = {};
     }
+
+    if (response.statusCode == 201) {
+      Get.snackbar('Success', 'Registration successful!');
+      Get.to(() => LoginPage());
+    } else {
+      String error = data['message']?.toString() ??
+          'Registration failed (${response.statusCode})';
+      Get.snackbar('Error', error);
+    }
+  } catch (e) {
+    Get.snackbar('Error', 'Connection error: $e');
+  } finally {
+    isLoading.value = false;
   }
+}
 }

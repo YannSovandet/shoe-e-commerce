@@ -1,24 +1,29 @@
 class UserModel {
   final int id;
   final String email;
-  final String firstName;
-  final String lastName;
+  final String name;
+  final String role;
 
   UserModel({
     required this.id,
     required this.email,
-    required this.firstName,
-    required this.lastName,
+    required this.name,
+    required this.role,
   });
-
-  String get fullName => '$firstName $lastName';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['id'],
-      email: json['email'],
-      firstName: json['profile']?['first_name'] ?? '',
-      lastName: json['profile']?['last_name'] ?? '',
+      id: _parseId(json['id']),
+      email: json['email']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      role: json['role']?.toString() ?? 'user',
     );
+  }
+
+  static int _parseId(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
   }
 }
