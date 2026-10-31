@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,6 @@ import 'package:shoes_store/helper/helper.dart';
 import '../Model/product_model.dart';
 import '../service/api_client.dart';
 import '../service/api_service.dart';
-import 'auth_contoller.dart';
 
 class ProductController extends GetxController {
   final CarouselSliderController carouselController =
@@ -24,7 +22,7 @@ class ProductController extends GetxController {
   var searchHistory = <String>[].obs;
   var pageIndex = 0.obs;
   var activePageIndex = 0.obs;
-  var selectedSize = 0.obs;
+  var selectedSize = (-1).obs;
   var selectedColor = 0.obs;
 
   var allProducts = <Product>[].obs;

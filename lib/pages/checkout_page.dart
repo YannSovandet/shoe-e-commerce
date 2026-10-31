@@ -90,7 +90,7 @@ class CheckoutPage extends StatelessWidget {
                             spacing: 2.h,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Obx(()=> Text('${profilecontroller.fullName}')),
+                              Obx(()=> Text(profilecontroller.fullName)),
                               Obx(()=>
                                Text(
                                   profilecontroller.email.value,
@@ -256,7 +256,7 @@ class CheckoutPage extends StatelessWidget {
           CustomTextDiscountWidget(
             title: "Discount",
             discount: cartcontroller.productCart.isNotEmpty
-                ? "${cartcontroller.productCart[0].discountPercentage}"
+                ? "${cartcontroller.productCart[0].discountPercent}"
                 : "0 %",
           ),
 

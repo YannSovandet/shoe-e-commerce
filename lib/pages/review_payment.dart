@@ -9,6 +9,7 @@ import 'package:shoes_store/widgets/custom_textfor_payment_widget.dart';
 
 import '../controller/cart_controller.dart';
 
+// ignore: must_be_immutable
 class ReviewPayment extends StatelessWidget {
   ReviewPayment({
     super.key,
@@ -113,7 +114,7 @@ class ReviewPayment extends StatelessWidget {
                                   style: TextStyle(fontSize: 15),
                                 ),
                                 Text(
-                                  " ${product.title}",
+                                  " ${product.name}",
                                   style: TextStyle(fontSize: 15),
                                 ),
                               ],
@@ -127,13 +128,13 @@ class ReviewPayment extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                                "${cartcontroller.productCart[0].discountPercentage} % "),
+                                "${cartcontroller.productCart[0].discountPercent} % "),
                             Text(
-                                "Size: ${cartcontroller.productCart[0].sizes[0]} "),
+                                "Size: ${cartcontroller.productCart[0].size[0]} "),
                           ],
                         ),
                         Text(
-                            "Colors: ${cartcontroller.productCart[0].colors[0]}"),
+                            "Colors: ${cartcontroller.productCart[0].color}"),
                         Divider(
                           height: 0.5,
                         )
@@ -150,7 +151,7 @@ class ReviewPayment extends StatelessWidget {
                 title: "Discount",
                 // This will now show "10.00%" instead of "Instance of CartController"
                 discount: cartcontroller.productCart.isNotEmpty
-                    ? "${cartcontroller.productCart[0].discountPercentage}"
+                    ? "${cartcontroller.productCart[0].discountPercent}"
                     : "0%",
               ),
             ],

@@ -199,7 +199,7 @@ class CustomHomepageWidget extends StatelessWidget {
                                     Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: Colors.white60,
                                           borderRadius:
                                               BorderRadius.circular(15)),
                                      // height: 95.h,

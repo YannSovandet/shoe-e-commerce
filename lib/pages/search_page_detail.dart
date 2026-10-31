@@ -16,8 +16,6 @@ class SearchPageDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProductController productController = Get.find<ProductController>();
     final CartController cartcontroller = Get.find<CartController>();
-    var currentIndex = 0.obs;
-
     // Filter products based on search query
     final filteredProducts = productController.allProducts.where((product) {
       return product.title.toLowerCase().contains(searchQuery.toLowerCase());

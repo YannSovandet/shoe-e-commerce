@@ -6,6 +6,7 @@ import 'package:shoes_store/pages/home_page.dart';
 
 import '../controller/histrory_controller.dart';
 
+// ignore: must_be_immutable
 class PaymentSuccess extends StatelessWidget {
    PaymentSuccess({super.key});
 
